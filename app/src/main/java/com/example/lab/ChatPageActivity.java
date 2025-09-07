@@ -11,6 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.HashMap;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class ChatPageActivity extends AppCompatActivity {
 
@@ -59,7 +62,7 @@ public class ChatPageActivity extends AppCompatActivity {
                     botReply("📞 You can contact us at: support@labtestapp.com or call 123-456-7890.");
                     break;
                 case "4":
-                    botReply(" Lab Test Ease is your smart companion for booking and managing pathology lab test appointments.\n\n"
+                    botReply("Lab Test Ease is your smart companion for booking and managing pathology lab test appointments.\n\n"
                             + "🧪 Pathology lab tests involve examination of blood, urine, tissues, and other samples to diagnose diseases, monitor health, and guide treatments.\n\n"
                             + "📲 With this app, you can:\n"
                             + "• Book lab tests easily via chatbot\n"
@@ -121,13 +124,13 @@ public class ChatPageActivity extends AppCompatActivity {
                 resetConversation();
                 break;
             case 100:
-                handleUserQuery(message);
-                botReply("❓ Anything else you’d like to ask? Type your query or enter 0 to go back to the main menu.");
                 if (message.equalsIgnoreCase("0")) {
                     resetConversation();
+                    return;
                 }
+                handleUserQuery(message);
+                botReply("❓ Anything else you’d like to ask? Type your query or enter 0 to go back to the main menu.");
                 break;
-
         }
     }
 
@@ -135,6 +138,17 @@ public class ChatPageActivity extends AppCompatActivity {
         step = -1;
         userInfo.clear();
         botReply("Would you like to do anything else?\n1. Book Appointment PDF\n2. Ask a Query\n3. Contact Us\n4. App Info");
+    }
+
+    private boolean isValidDate(String date) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate inputDate = LocalDate.parse(date, formatter);
+            LocalDate today = LocalDate.now();
+            return !inputDate.isBefore(today);  // date is today or in the future
+        } catch (DateTimeParseException e) {
+            return false;
+        }
     }
 
     private void generateReport() {
@@ -176,7 +190,6 @@ public class ChatPageActivity extends AppCompatActivity {
         }
     }
 
-
     private File generatePdf(String content) throws Exception {
         File dir = new File(getExternalFilesDir(null), "pdfs");
         if (!dir.exists()) dir.mkdirs();
@@ -185,9 +198,6 @@ public class ChatPageActivity extends AppCompatActivity {
         com.itextpdf.text.Document document = new com.itextpdf.text.Document();
         com.itextpdf.text.pdf.PdfWriter.getInstance(document, new FileOutputStream(pdfFile));
         document.open();
-
-
-
         document.add(new com.itextpdf.text.Paragraph(content));
         document.close();
 
@@ -265,8 +275,4 @@ public class ChatPageActivity extends AppCompatActivity {
     private boolean isValidTestName(String test) {
         return test.matches("^[a-zA-Z\\s]{2,}$");
     }
-
-    private boolean isValidDate(String date) {
-        return date.matches("^\\d{4}-\\d{2}-\\d{2}$");
-}
 }
